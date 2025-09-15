@@ -1,0 +1,227 @@
+### MySQL CRUD API Tests
+### Use the REST Client extension to send these requests
+
+@baseUrl = http://localhost:3000/api
+@contentType = application/json
+@taskId = 32
+
+### Health Check
+GET http://localhost:3000/health
+
+### ============================================
+### GET OPERATIONS
+### ============================================
+
+### Get all tasks
+GET {{baseUrl}}/tasks
+
+### Get all tasks with pagination (limit 3)
+GET {{baseUrl}}/tasks?limit=3
+
+### Get all completed tasks
+GET {{baseUrl}}/tasks?completed=true
+
+### Get all pending tasks
+GET {{baseUrl}}/tasks?completed=false
+
+### Get tasks with pagination (first 2 tasks)
+GET {{baseUrl}}/tasks?limit=2&offset=0
+
+### Get tasks with pagination (next 2 tasks)
+GET {{baseUrl}}/tasks?limit=2&offset=2
+
+### Get task by ID (replace :id with actual task ID)
+GET {{baseUrl}}/tasks/{{taskId}}
+
+### Get task statistics
+GET {{baseUrl}}/tasks/statistics
+
+### ============================================
+### POST OPERATIONS (CREATE)
+### ============================================
+
+### Create a new task with all fields
+POST {{baseUrl}}/tasks
+Content-Type: {{contentType}}
+
+{
+  "title": "Learn REST API Testing",
+  "description": "Test all CRUD operations using REST Client",
+  "completed": false
+}
+
+### Create a new task with minimal data (only title)
+POST {{baseUrl}}/tasks
+Content-Type: {{contentType}}
+
+{
+  "title": "Minimal Task"
+}
+
+### Create a completed task
+POST {{baseUrl}}/tasks
+Content-Type: {{contentType}}
+
+{
+  "title": "Already Done Task",
+  "description": "This task is already completed",
+  "completed": true
+}
+
+### Try to create task without title (should fail)
+POST {{baseUrl}}/tasks
+Content-Type: {{contentType}}
+
+{
+  "description": "Task without title should fail"
+}
+
+### ============================================
+### PUT OPERATIONS (UPDATE)
+### ============================================
+
+### Update task title and description (replace :id with actual task ID)
+PUT {{baseUrl}}/tasks/{{taskId}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Updated Task Title",
+  "description": "This task has been updated via REST API"
+}
+
+### Update only task completion status
+PUT {{baseUrl}}/tasks/{{taskId}}
+Content-Type: {{contentType}}
+
+{
+  "completed": false
+}
+
+### Update only task title
+PUT {{baseUrl}}/tasks/{{taskId}}
+Content-Type: {{contentType}}
+
+{
+  "title": "New Title Only"
+}
+
+### Update only task description
+PUT {{baseUrl}}/tasks/{{taskId}}
+Content-Type: {{contentType}}
+
+{
+  "description": "New description only"
+}
+
+### Try to update non-existent task (should return 404)
+PUT {{baseUrl}}/tasks/99999
+Content-Type: {{contentType}}
+
+{
+  "title": "This should fail"
+}
+
+### Try to update with invalid task ID (should return 400)
+PUT {{baseUrl}}/tasks/invalid
+Content-Type: {{contentType}}
+
+{
+  "title": "This should fail"
+}
+
+### ============================================
+### PATCH OPERATIONS (SPECIFIC UPDATES)
+### ============================================
+
+### Mark task as completed (replace :id with actual task ID)
+PATCH {{baseUrl}}/tasks/{{taskId}}/complete
+
+### Mark task as incomplete (replace :id with actual task ID)
+PATCH {{baseUrl}}/tasks/{{taskId}}/incomplete
+
+### Try to mark non-existent task as completed (should return 404)
+PATCH {{baseUrl}}/tasks/99999/complete
+
+### Try to mark task with invalid ID as incomplete (should return 400)
+PATCH {{baseUrl}}/tasks/invalid/incomplete
+
+### ============================================
+### DELETE OPERATIONS
+### ============================================
+
+### Delete a task (replace :id with actual task ID)
+### Note: Make sure to create a task first, then use its ID here
+DELETE {{baseUrl}}/tasks/{{taskId}}
+
+### Try to delete non-existent task (should return 404)
+DELETE {{baseUrl}}/tasks/99999
+
+### Try to delete with invalid task ID (should return 400)
+DELETE {{baseUrl}}/tasks/invalid
+
+### ============================================
+### COMPREHENSIVE TEST SEQUENCE
+### ============================================
+
+### Step 1: Check initial state
+GET {{baseUrl}}/tasks/statistics
+
+### Step 2: Create a test task
+POST {{baseUrl}}/tasks
+Content-Type: {{contentType}}
+
+{
+  "title": "API Test Task",
+  "description": "This task will be used for testing",
+  "completed": false
+}
+
+### Step 3: Get the created task (note the ID from previous response)
+### Replace :id with the actual ID returned from the POST request
+GET {{baseUrl}}/tasks/{{taskId}}
+
+### Step 4: Update the task
+PUT {{baseUrl}}/tasks/{{taskId}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Updated API Test Task",
+  "description": "This task has been updated",
+  "completed": true
+}
+
+### Step 5: Mark as incomplete using PATCH
+PATCH {{baseUrl}}/tasks/{{taskId}}/incomplete
+
+### Step 6: Mark as completed using PATCH
+PATCH {{baseUrl}}/tasks/{{taskId}}/complete
+
+### Step 7: Get final task state
+GET {{baseUrl}}/tasks/{{taskId}}
+
+### Step 8: Delete the test task
+DELETE {{baseUrl}}/tasks/{{taskId}}
+
+### Step 9: Verify deletion (should return 404)
+GET {{baseUrl}}/tasks/{{taskId}}
+
+### Step 10: Check final statistics
+GET {{baseUrl}}/tasks/statistics
+
+### ============================================
+### ERROR TESTING
+### ============================================
+
+### Test invalid endpoint
+GET {{baseUrl}}/invalid
+
+### Test invalid method
+PATCH {{baseUrl}}/tasks
+
+### Test malformed JSON
+POST {{baseUrl}}/tasks
+Content-Type: {{contentType}}
+
+{
+  "title": "Test Task",
+  "description": "This is missing closing brace"
